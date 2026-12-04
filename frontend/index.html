@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Protocolos | Teste de integração</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div><p class="eyebrow">AMBIENTE DE TESTE</p><h1>Protocolos</h1></div>
+      <div id="user-area" class="user-area" hidden><span id="user-name"></span><button id="logout" class="button ghost">Sair</button></div>
+    </header>
+
+    <section id="login-panel" class="panel login-panel">
+      <p class="eyebrow">ACESSO</p><h2>Entrar no sistema</h2>
+      <p class="muted">Use o código de acesso cadastrado para sua conta.</p>
+      <form id="login-form" class="login-form">
+        <label>Código de acesso<input name="codigo" type="password" autocomplete="current-password" required></label>
+        <button id="login-button" class="button">Entrar</button>
+      </form>
+    </section>
+
+    <section id="app-panel" hidden>
+      <div class="notice">Interface provisória para testar a integração. Os cadastros e alterações são gravados no banco.</div>
+      <div class="columns">
+        <section class="panel">
+          <div class="section-title"><div><p class="eyebrow">NOVO REGISTRO</p><h2>Cadastrar protocolo</h2></div></div>
+          <form id="create-form" class="form-grid">
+            <!-- ALTERAÇÃO: a data/hora é gerada pelo serviço, então o formulário não envia data. -->
+            <p class="wide muted">A data e hora de abertura serão registradas automaticamente no cadastro.</p>
+            <label>Serviço<select name="servico" required>
+              <option value="CERT">Certidão</option><option value="INVNT">Inventário</option><option value="OFIC">Ofício</option>
+              <option value="REGAV">Registro/Averbação</option><option value="CMPVD">Compra e Venda</option><option value="DOAC">Doação</option>
+              <option value="NOTIF">Notificação</option><option value="ATEST">Ata/Estatuto</option><option value="ADJUD">Adjudicação</option>
+              <option value="USUC">Usucapião</option><option value="CCB">Cédula de Crédito Bancário</option><option value="BXCAN">Baixa/Cancelamento</option>
+              <option value="TITDF">Título Definitivo</option><option value="RETIF">Retificação</option><option value="ALFID">Alienação Fiduciária</option><option value="OUTR">Outros</option>
+            </select></label>
+            <label class="wide">Descrição<input name="descricao" maxlength="200" required></label>
+            <label>Custas<input name="custas" type="number" min="0" step="0.01" value="0.00" required></label>
+            <label class="checkbox"><input name="pagamento" type="checkbox"><span>Pago</span></label>
+            <fieldset class="wide presenters"><legend>Apresentantes <small>(mínimo de um)</small></legend>
+              <div id="presenters"></div><button id="add-presenter" type="button" class="button ghost">+ Adicionar apresentante</button>
+            </fieldset>
+            <button id="create-button" class="button wide">Cadastrar</button>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="section-title"><div><p class="eyebrow">CONSULTA</p><h2>Protocolos por situação</h2></div></div>
+          <form id="list-form" class="inline-form">
+            <label class="sr-only" for="status-filter">Situação</label>
+            <select id="status-filter"><option value="1">Em aberto</option><option value="2">Concluído</option><option value="3">Cancelado</option><option value="4">Atrasado</option></select>
+            <button class="button secondary">Buscar</button>
+          </form>
+          <div id="protocol-list" class="protocol-list"><p class="muted">Escolha uma situação para buscar.</p></div>
+        </section>
+      </div>
+
+      <section class="panel search-panel">
+        <p class="eyebrow">CONSULTA INDIVIDUAL</p><h2>Buscar protocolo</h2>
+        <form id="search-form" class="inline-form">
+          <label class="sr-only" for="search-code">Código do protocolo</label>
+          <input id="search-code" name="codigoProtocolo" placeholder="Código do protocolo" required>
+          <button class="button secondary">Buscar</button>
+        </form>
+        <div id="protocol-detail"></div>
+      </section>
+    </section>
+    <div id="toast" role="status" aria-live="polite" class="toast"></div>
+  </main>
+  <script src="./app.js" defer></script>
+</body>
+</html>

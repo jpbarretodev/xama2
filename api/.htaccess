@@ -1,2 +1,3 @@
-# Redireciona tudo para o index.php mantendo os parâmetros (?cpf=123, etc.)
+# ALTERAÇÃO: ativa as regras do mod_rewrite e encaminha endpoints da API ao roteador.
+RewriteEngine On
 RewriteRule ^ roteador.php [QSA,L]
