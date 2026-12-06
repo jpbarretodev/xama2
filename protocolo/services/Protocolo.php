@@ -106,6 +106,13 @@ class Protocolo {
         return $this->requests()->safeUpdatePagamento($codigoProtocolo, $responsavel, $pago);
     }
 
+    // ALTERAÇÃO: valida cada campo uma vez e rejeita descrição vazia antes de atualizar.
+    public function updateDescricao(string $codigoProtocolo, string $responsavel, string $descricao): bool {
+        $descricao = trim($descricao);
+        if ($codigoProtocolo === "" || $responsavel === "" || $descricao === "") return false;
+        return (bool) $this->requests()->safeUpdateDescricao($codigoProtocolo, $responsavel, $descricao);
+    }
+
     public function setProtocolosAtrasados() {
         return $this->requests()->safeSetProtocolosAtrasados();
     }

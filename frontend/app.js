@@ -139,11 +139,14 @@ function renderDetail(protocol) {
 
   const form = document.createElement("form");
   form.className = "detail-actions";
-  form.innerHTML = `<label>Custas<input name="custas" type="number" min="0" step="0.01" required></label>
+  // ALTERAÇÃO: inclui edição de descrição no formulário de teste da rota PUT upDescricao.
+  form.innerHTML = `<label class="wide">Descrição<textarea name="descricao" maxlength="200" required></textarea></label>
+    <label>Custas<input name="custas" type="number" min="0" step="0.01" required></label>
     <label class="checkbox"><input name="pagamento" type="checkbox"><span>Pago</span></label>
     <label>Situação<select name="situacao"><option value="1">Em aberto</option><option value="2">Concluído</option><option value="3">Cancelado</option><option value="4" disabled>Atrasado (automático)</option></select></label>
     <button class="button wide" type="submit">Salvar alterações</button>`;
   form.elements.custas.value = Number(protocol.custas || 0).toFixed(2);
+  form.elements.descricao.value = protocol.descricao || "";
   form.elements.pagamento.checked = String(protocol.pagamento).toLowerCase() === "pago" || Number(protocol.pagamento) === 1;
   form.elements.situacao.value = String(statusNumber(protocol.situacao));
   form.addEventListener("submit", async event => {
@@ -156,6 +159,11 @@ function renderDetail(protocol) {
       const oldStatus = statusNumber(protocol.situacao);
       const newStatus = Number(form.elements.situacao.value);
       const tasks = [];
+      // ALTERAÇÃO: chama o endpoint somente quando a descrição realmente mudou.
+      const newDescription = form.elements.descricao.value.trim();
+      if (newDescription !== String(protocol.descricao || "").trim()) {
+        tasks.push(request(`${apiRoot}/protocolo/upDescricao`, "PUT", { codigoProtocolo: protocol.codigo, descricao: newDescription }));
+      }
       if (Number(form.elements.custas.value) !== Number(protocol.custas)) tasks.push(request(`${apiRoot}/protocolo/setCustas`, "PUT", { codigoProtocolo: protocol.codigo, custas: form.elements.custas.value }));
       if (newPayment !== payments) tasks.push(request(`${apiRoot}/protocolo/setPagamento`, "PUT", { codigoProtocolo: protocol.codigo, pago: newPayment }));
       if (newStatus !== oldStatus) tasks.push(request(`${apiRoot}/protocolo/setSituacao`, "PUT", { codigoProtocolo: protocol.codigo, situacao: newStatus }));

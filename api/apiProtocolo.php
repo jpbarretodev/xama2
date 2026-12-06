@@ -67,6 +67,10 @@ class apiProtocolo {
             case "setSituacao":
                 if ($this->exigirDados(["codigoProtocolo", "situacao"])) $this->atualizar("Situação atualizada", fn() => $this->protocolo->updateSituacao($this->dados["codigoProtocolo"], $this->responsavel(), $this->dados["situacao"]));
                 break;
+            case "updateDescricao":
+                if($this->exigirDados(["codigoProtocolo", "descricao"])) $this->atualizar("Descricao atualizada", fn() =>
+                $this->protocolo->updateDescricao($this->dados["codigoProtocolo"], $this->responsavel(), (string) $this->dados["descricao"]));
+                break;
             case "buscar":
                 if ($this->exigirDados(["codigoProtocolo"])) {
                     $protocolo = $this->protocolo->getProtocolo($this->dados["codigoProtocolo"], $this->responsavel());
