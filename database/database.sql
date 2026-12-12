@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS protocolos (
     responsavel VARCHAR(100) NOT NULL,
     UNIQUE INDEX uk_codigo_responsavel (codigo, responsavel),
     INDEX idx_data_responsavel (data_abertura, responsavel)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS apresentantes (
     id INT PRIMARY KEY AUTO_INCREMENT,
@@ -26,4 +26,9 @@ CREATE TABLE IF NOT EXISTS apresentantes (
     INDEX idx_apresentantes_protocolo (id_protocolo),
     FOREIGN KEY (id_protocolo) REFERENCES protocolos(id)
         ON DELETE CASCADE
-);
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS execucao_atrasados (
+    chave VARCHAR(50) PRIMARY KEY,
+    ultima_execucao DATE NULL
+) ENGINE=InnoDB;
