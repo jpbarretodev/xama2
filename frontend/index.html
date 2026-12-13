@@ -3,73 +3,174 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Protocolos | Teste de integração</title>
-  <link rel="stylesheet" href="./style.css">
+  <meta name="theme-color" content="#f3f5f1">
+  <title>Protocolos | Xama</title>
+  <!-- ALTERAÇÃO: versão na URL força o navegador a carregar o layout de lista atualizado. -->
+  <link rel="stylesheet" href="./style.css?v=lista-20261212-3">
 </head>
 <body>
-  <main class="shell">
+  <div class="app-shell">
+    <!-- ALTERAÇÃO: cabeçalho com identidade visual e sessão do usuário. -->
     <header class="topbar">
-      <div><p class="eyebrow">AMBIENTE DE TESTE</p><h1>Protocolos</h1></div>
-      <div id="user-area" class="user-area" hidden><span id="user-name"></span><button id="logout" class="button ghost">Sair</button></div>
+      <a class="brand" href="#inicio" aria-label="Xama, início">
+        <span class="brand-mark" aria-hidden="true">X</span>
+        <span class="brand-copy"><strong>Xama</strong><small>Gestão de Protocolos</small></span>
+      </a>
+      <div class="topbar-right">
+        <span class="environment-pill"><span></span> Ambiente de teste</span>
+        <div id="user-area" class="user-area" hidden>
+          <span class="user-avatar" aria-hidden="true">U</span>
+          <span id="user-name" class="user-name"></span>
+          <button id="logout" class="button button-quiet" type="button">Sair</button>
+        </div>
+      </div>
     </header>
 
-    <section id="login-panel" class="panel login-panel">
-      <p class="eyebrow">ACESSO</p><h2>Entrar no sistema</h2>
-      <p class="muted">Use o código de acesso cadastrado para sua conta.</p>
-      <form id="login-form" class="login-form">
-        <label>Código de acesso<input name="codigo" type="password" autocomplete="current-password" required></label>
-        <button id="login-button" class="button">Entrar</button>
-      </form>
-    </section>
-
-    <section id="app-panel" hidden>
-      <div class="notice">Interface provisória para testar a integração. Os cadastros e alterações são gravados no banco.</div>
-      <div class="columns">
-        <section class="panel">
-          <div class="section-title"><div><p class="eyebrow">NOVO REGISTRO</p><h2>Cadastrar protocolo</h2></div></div>
-          <form id="create-form" class="form-grid">
-            <!-- ALTERAÇÃO: a data/hora é gerada pelo serviço, então o formulário não envia data. -->
-            <p class="wide muted">A data e hora de abertura serão registradas automaticamente no cadastro.</p>
-            <label>Serviço<select name="servico" required>
-              <option value="CERT">Certidão</option><option value="INVNT">Inventário</option><option value="OFIC">Ofício</option>
-              <option value="REGAV">Registro/Averbação</option><option value="CMPVD">Compra e Venda</option><option value="DOAC">Doação</option>
-              <option value="NOTIF">Notificação</option><option value="ATEST">Ata/Estatuto</option><option value="ADJUD">Adjudicação</option>
-              <option value="USUC">Usucapião</option><option value="CCB">Cédula de Crédito Bancário</option><option value="BXCAN">Baixa/Cancelamento</option>
-              <option value="TITDF">Título Definitivo</option><option value="RETIF">Retificação</option><option value="ALFID">Alienação Fiduciária</option><option value="OUTR">Outros</option>
-            </select></label>
-            <label class="wide">Descrição<input name="descricao" maxlength="200" required></label>
-            <label>Custas<input name="custas" type="number" min="0" step="0.01" value="0.00" required></label>
-            <label class="checkbox"><input name="pagamento" type="checkbox"><span>Pago</span></label>
-            <fieldset class="wide presenters"><legend>Apresentantes <small>(mínimo de um)</small></legend>
-              <div id="presenters"></div><button id="add-presenter" type="button" class="button ghost">+ Adicionar apresentante</button>
-            </fieldset>
-            <button id="create-button" class="button wide">Cadastrar</button>
+    <main id="inicio" class="main-content">
+      <!-- ALTERAÇÃO: tela de acesso com composição visual própria. -->
+      <section id="login-panel" class="login-layout">
+        <div class="login-intro">
+          <div class="intro-seal" aria-hidden="true"><span>XP</span></div>
+          <p class="eyebrow eyebrow-light">ROTINA NOTARIAL, MAIS ORGANIZADA</p>
+          <h1>Um lugar claro para acompanhar cada protocolo.</h1>
+          <p class="intro-copy">Registre atendimentos, acompanhe prazos e mantenha as informações do cartório reunidas.</p>
+          <div class="intro-decoration" aria-hidden="true"></div>
+          <p class="intro-footnote">Acesso interno · Xama</p>
+        </div>
+        <div class="panel login-panel">
+          <div class="panel-heading">
+            <p class="eyebrow">ACESSO AO SISTEMA</p>
+            <h2>Boas-vindas</h2>
+            <p class="muted">Entre com seu código de acesso para continuar.</p>
+          </div>
+          <form id="login-form" class="login-form">
+            <label for="access-code">Código de acesso</label>
+            <input id="access-code" name="codigo" type="password" autocomplete="current-password" placeholder="Digite seu código" required>
+            <button id="login-button" class="button button-primary" type="submit">Entrar no sistema <span aria-hidden="true">→</span></button>
           </form>
-        </section>
-
-        <section class="panel">
-          <div class="section-title"><div><p class="eyebrow">CONSULTA</p><h2>Protocolos por situação</h2></div></div>
-          <form id="list-form" class="inline-form">
-            <label class="sr-only" for="status-filter">Situação</label>
-            <select id="status-filter"><option value="1">Em aberto</option><option value="2">Concluído</option><option value="3">Cancelado</option><option value="4">Atrasado</option></select>
-            <button class="button secondary">Buscar</button>
-          </form>
-          <div id="protocol-list" class="protocol-list"><p class="muted">Escolha uma situação para buscar.</p></div>
-        </section>
-      </div>
-
-      <section class="panel search-panel">
-        <p class="eyebrow">CONSULTA INDIVIDUAL</p><h2>Buscar protocolo</h2>
-        <form id="search-form" class="inline-form">
-          <label class="sr-only" for="search-code">Código do protocolo</label>
-          <input id="search-code" name="codigoProtocolo" placeholder="Código do protocolo" required>
-          <button class="button secondary">Buscar</button>
-        </form>
-        <div id="protocol-detail"></div>
+          <p class="login-note"><span aria-hidden="true">●</span> Acesso interno para a equipe do cartório.</p>
+        </div>
       </section>
-    </section>
+
+      <section id="app-panel" class="workspace" hidden>
+        <!-- ALTERAÇÃO: navegação separa o quadro das telas de criação e edição. -->
+        <div class="workspace-shell">
+          <aside class="app-sidebar">
+            <p class="sidebar-label">MENU PRINCIPAL</p>
+            <nav class="app-nav" aria-label="Navegação principal">
+              <button class="nav-item active" type="button" data-view-target="board-view"><span class="nav-icon" aria-hidden="true">▦</span> Protocolos</button>
+              <button class="nav-item" type="button" data-view-target="create-view"><span class="nav-icon" aria-hidden="true">＋</span> Novo protocolo</button>
+            </nav>
+            <!-- ALTERAÇÃO: situações viram filtros da lista principal no menu lateral. -->
+            <p class="sidebar-label situation-label">SITUAÇÕES</p>
+            <nav id="situation-nav" class="situation-nav" aria-label="Filtrar protocolos por situação">
+              <button class="situation-nav-item active" type="button" data-situation="1" aria-pressed="true"><span class="situation-dot dot-open"></span> Em aberto</button>
+              <button class="situation-nav-item" type="button" data-situation="2"><span class="situation-dot dot-done"></span> Concluído</button>
+              <button class="situation-nav-item" type="button" data-situation="3"><span class="situation-dot dot-cancelled"></span> Cancelado</button>
+              <button class="situation-nav-item" type="button" data-situation="4"><span class="situation-dot dot-late"></span> Atrasado</button>
+              <button class="situation-nav-item" type="button" data-situation="5"><span class="situation-dot dot-waiting"></span> Aguardando pagamento</button>
+            </nav>
+            <div class="sidebar-note">
+              <span class="sidebar-note-icon" aria-hidden="true">i</span>
+              <p><strong>Ambiente de validação</strong><br>Cadastros e alterações são gravados no banco de teste.</p>
+            </div>
+            <div class="sidebar-footer"><span class="status-light"></span> Sistema conectado</div>
+          </aside>
+
+          <div class="workspace-main">
+            <!-- ALTERAÇÃO: área principal mostra uma lista filtrada pela situação escolhida no menu lateral. -->
+            <section id="board-view" class="page-view">
+              <div class="workspace-heading">
+                <div>
+                  <p class="eyebrow">VISÃO GERAL</p>
+                  <h1>Protocolos <span class="heading-divider">·</span> <span id="current-status-title">Em aberto</span></h1>
+                  <p class="muted">Consulte os protocolos desta situação.</p>
+                </div>
+                <button class="button button-primary" type="button" data-view-target="create-view"><span aria-hidden="true">＋</span> Novo protocolo</button>
+              </div>
+
+              <form id="search-form" class="board-search">
+                <span class="search-symbol" aria-hidden="true">⌕</span>
+                <label class="sr-only" for="search-code">Código do protocolo</label>
+                <input id="search-code" name="codigoProtocolo" placeholder="Buscar pelo código do protocolo" autocomplete="off" required>
+                <button class="button button-secondary" type="submit">Buscar</button>
+              </form>
+
+              <div class="board-toolbar">
+                <div><span class="board-indicator"></span><span>Lista de protocolos</span></div>
+                <span id="protocol-count" class="list-count"></span>
+                <button id="refresh-board" class="button button-quiet button-small" type="button"><span aria-hidden="true">↻</span> Atualizar lista</button>
+              </div>
+              <!-- ALTERAÇÃO: informa falhas de conexão sem esconder a área da lista. -->
+              <div id="board-alert" class="board-alert" role="status" hidden></div>
+              <div id="protocol-list" class="protocol-list" aria-label="Protocolos da situação selecionada" aria-live="polite"></div>
+            </section>
+
+            <!-- ALTERAÇÃO: cadastro fica numa tela separada do quadro de acompanhamento. -->
+            <section id="create-view" class="page-view" hidden>
+              <div class="workspace-heading">
+                <div>
+                  <p class="eyebrow">ENTRADA DE SERVIÇO</p>
+                  <h1>Novo protocolo</h1>
+                  <p class="muted">Preencha os dados para registrar um novo atendimento.</p>
+                </div>
+                <button class="button button-quiet" type="button" data-view-target="board-view">← Voltar à lista</button>
+              </div>
+              <section class="panel create-panel">
+                <div class="section-heading">
+                  <div class="section-icon" aria-hidden="true">＋</div>
+                  <div><p class="eyebrow">DADOS DO REGISTRO</p><h2>Informações do protocolo</h2></div>
+                </div>
+                <form id="create-form" class="form-grid">
+                  <p class="wide helper-text">A data e a hora de abertura são registradas automaticamente.</p>
+                  <label>Serviço<select name="servico" required>
+                    <option value="CERT">Certidão</option><option value="INVNT">Inventário</option><option value="OFIC">Ofício</option>
+                    <option value="REGAV">Registro/Averbação</option><option value="CMPVD">Compra e Venda</option><option value="DOAC">Doação</option>
+                    <option value="NOTIF">Notificação</option><option value="ATEST">Ata/Estatuto</option><option value="ADJUD">Adjudicação</option>
+                    <option value="USUC">Usucapião</option><option value="CCB">Cédula de Crédito Bancário</option><option value="BXCAN">Baixa/Cancelamento</option>
+                    <option value="TITDF">Título Definitivo</option><option value="RETIF">Retificação</option><option value="ALFID">Alienação Fiduciária</option><option value="OUTR">Outros</option>
+                  </select></label>
+                  <label>Pagamento<select name="pagamento" required>
+                    <option value="0" selected>Não pago</option><option value="1">Pago</option><option value="2">Isento</option>
+                  </select></label>
+                  <label class="wide">Descrição<input name="descricao" maxlength="200" placeholder="Resumo do serviço ou solicitação" required></label>
+                  <!-- ALTERAÇÃO: campo mostra custas em pt-BR e envia decimal normalizado ao backend. -->
+                  <label>Custas<input name="custas" type="text" inputmode="numeric" maxlength="13" value="0,00" autocomplete="off" required></label>
+                  <div class="field-hint">Digite os números em sequência; os dois últimos representam os centavos.</div>
+                  <fieldset class="wide presenters">
+                    <legend>Apresentantes <span>Obrigatório · mínimo de 1</span></legend>
+                    <div id="presenters"></div>
+                    <button id="add-presenter" class="button button-outline" type="button"><span aria-hidden="true">＋</span> Adicionar apresentante</button>
+                  </fieldset>
+                  <div class="form-actions wide">
+                    <button class="button button-quiet" type="button" data-view-target="board-view">Cancelar</button>
+                    <button id="create-button" class="button button-primary" type="submit">Cadastrar protocolo <span aria-hidden="true">→</span></button>
+                  </div>
+                </form>
+              </section>
+            </section>
+
+            <!-- ALTERAÇÃO: consulta e edição têm uma tela própria, separada do Kanban e do cadastro. -->
+            <section id="edit-view" class="page-view" hidden>
+              <div class="workspace-heading">
+                <div>
+                  <p class="eyebrow">FICHA DO REGISTRO</p>
+                  <h1>Detalhes do protocolo</h1>
+                  <p class="muted">Consulte apresentantes e atualize os dados do atendimento.</p>
+                </div>
+                <button class="button button-quiet" type="button" data-view-target="board-view">← Voltar à lista</button>
+              </div>
+              <section class="panel edit-panel"><div id="protocol-detail"></div></section>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-footer"><span>Xama · Gestão de Protocolos</span><span>Uso interno do cartório</span></footer>
     <div id="toast" role="status" aria-live="polite" class="toast"></div>
-  </main>
-  <script src="./app.js" defer></script>
+  </div>
+  <!-- ALTERAÇÃO: atualiza a versão da URL para carregar mudanças do app.js sem cache antigo. -->
+  <script src="./app.js?v=lista-20261212-4" defer></script>
 </body>
 </html>

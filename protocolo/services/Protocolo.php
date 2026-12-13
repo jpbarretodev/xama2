@@ -6,6 +6,34 @@ require_once __DIR__ . "/../../repository/RequestsProtocolo.php";
 
 class Protocolo {
 
+    // ALTERAÇÃO: validação central dos apresentantes antes de iniciar qualquer gravação.
+    private function validarApresentantes(array $apresentantes): bool {
+        if (empty($apresentantes)) return false;
+
+        foreach ($apresentantes as $apresentante) {
+            if (!is_array($apresentante)) return false;
+
+            $nome = trim((string) ($apresentante["nome"] ?? ""));
+            $documento = $apresentante["documento"] ?? null;
+            if ($nome === "" || mb_strlen($nome, "UTF-8") > 100) return false;
+            if ($documento !== null && !is_scalar($documento)) return false;
+            if ($documento !== null && mb_strlen(trim((string) $documento), "UTF-8") > 20) return false;
+        }
+
+        return true;
+    }
+
+    // ALTERAÇÃO: limita descrição e custas aos formatos aceitos pelos campos do banco.
+    private function validarDescricao(string $descricao): bool {
+        $descricao = trim($descricao);
+        return $descricao !== "" && mb_strlen($descricao, "UTF-8") <= 200;
+    }
+
+    private function validarCustas(string $custas): bool {
+        if (!preg_match('/^(?:\\d+(?:\\.\\d{1,2})?|\\.\\d{1,2})$/D', $custas)) return false;
+        return (float) $custas <= 99999999.99;
+    }
+
     private function requests(): RequestsProtocolo {
         return new RequestsProtocolo(DataBaseConnection::getConnection());
     }
@@ -19,10 +47,30 @@ class Protocolo {
     string $servico,
     string $descricao,
     string $custas,
-    int $pagamento,
+    mixed $pagamento,
     string $responsavel): mixed {
 
-        if (!array_key_exists($servico, Utils::SERVICOS) || empty($apresentanteDocumento)) return false;
+        // ALTERAÇÃO: rejeita dados que excederiam as colunas ou violariam regras do formulário.
+        if (!array_key_exists($servico, Utils::SERVICOS) ||
+            !$this->validarApresentantes($apresentanteDocumento) ||
+            !$this->validarDescricao($descricao) ||
+            !$this->validarCustas($custas) ||
+            !in_array($pagamento, [0, 1, 2, "0", "1", "2"], true)) return false;
+
+        // ALTERAÇÃO: normaliza os apresentantes para gravar nomes sem espaços nas extremidades.
+        foreach ($apresentanteDocumento as &$apresentante) {
+            $apresentante["nome"] = trim((string) $apresentante["nome"]);
+            if (isset($apresentante["documento"])) {
+                $apresentante["documento"] = trim((string) $apresentante["documento"]);
+                if ($apresentante["documento"] === "") $apresentante["documento"] = null;
+            }
+        }
+        unset($apresentante);
+
+        // ALTERAÇÃO: padroniza os campos numéricos antes de enviá-los ao repositório.
+        $descricao = trim($descricao);
+        $custas = number_format((float) $custas, 2, ".", "");
+        $pagamento = (int) $pagamento;
         $data = new DateTime("now", new DateTimeZone('America/Manaus'));
 
         $data_hora_abertura = Utils::date_to_string($data, 5);
@@ -82,26 +130,41 @@ class Protocolo {
         return $protocolos;
     }
 
-    public function updateSituacao(string $codigoProtocolo, string $responsavel, mixed $situacao): bool {
+    public function updateSituacao(string $codigoProtocolo, string $responsavel, int $situacao): bool {
 
         $situacao = (int) $situacao;
 
-        if(!in_array($situacao, [1, 2, 3, 4])) return false;
+        if(!in_array($situacao, [2, 3, 4])) return false;
+        
 
-        return $this->requests()->safeUpdateSituacao($codigoProtocolo , $responsavel, $situacao); // bool em int
+        if($situacao === 2) {
+            if(((int)$this->requests()->safeGetSituacaoPagamentoProtocolo($codigoProtocolo, $responsavel)[0]["pagamento"]) === 0) {
+                return $this->requests()->safeUpdateSituacao($codigoProtocolo, $responsavel, 5);
+            }
+        }
+
+        return $this->requests()->safeUpdateSituacao($codigoProtocolo, $responsavel, $situacao);
     }
 
     public function updateCustas(string $codigoProtocolo, string $responsavel, string $custas): bool {
 
-        $custas = floatval($custas);
-        return $this->requests()->safeUpdateCustas($codigoProtocolo, $responsavel, $custas);
+        // ALTERAÇÃO: impede que texto inválido vire zero e rejeita valor negativo ou fora do DECIMAL.
+        if (!$this->validarCustas($custas)) return false;
+        return $this->requests()->safeUpdateCustas($codigoProtocolo, $responsavel, (float) $custas);
     }
 
-    public function updatePagamento(string $codigoProtocolo, string $responsavel, string $pago) {
+    public function updatePagamento(string $codigoProtocolo, string $responsavel, mixed $pago) {
 
+        // ALTERAÇÃO: valida 0 e 1 sem aceitar conversões permissivas de outros valores.
+        if (!in_array($pago, [1, 2, "1", "2"], true)) return false;
         $pago = (int) $pago;
+        $situacao_do_protocolo = (int) $this->requests()->safeGetSituacaoDoProtocolo($codigoProtocolo, $responsavel);
 
-        if(!in_array($pago, [0, 1])) return false;
+        if($situacao_do_protocolo === 5) {
+            if($pago === 1) {
+                return $this->requests()->concluirAguardandoPagamento($codigoProtocolo, $responsavel);
+            }
+        }
 
         return $this->requests()->safeUpdatePagamento($codigoProtocolo, $responsavel, $pago);
     }
@@ -109,13 +172,15 @@ class Protocolo {
     // ALTERAÇÃO: valida cada campo uma vez e rejeita descrição vazia antes de atualizar.
     public function updateDescricao(string $codigoProtocolo, string $responsavel, string $descricao): bool {
         $descricao = trim($descricao);
-        if ($codigoProtocolo === "" || $responsavel === "" || $descricao === "") return false;
+        // ALTERAÇÃO: mantém a edição dentro do limite de 200 caracteres da coluna.
+        if ($codigoProtocolo === "" || $responsavel === "" || !$this->validarDescricao($descricao)) return false;
         return (bool) $this->requests()->safeUpdateDescricao($codigoProtocolo, $responsavel, $descricao);
     }
 
     public function setProtocolosAtrasados() {
-        return $this->requests()->safeSetProtocolosAtrasados();
+        return $this->requests()->registrarExecucaoSetProtocolosAtrasados();
     }
+
 }
 
 ?>

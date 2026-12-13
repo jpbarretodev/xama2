@@ -33,7 +33,8 @@ class apiProtocolo {
             // ALTERAÇÃO: data/hora é gerada pelo serviço; não vem no payload do frontend.
             $this->dados["apresentantes"], $this->dados["servico"],
             $this->dados["descricao"], (string) $this->dados["custas"],
-            (int) $this->dados["pagamento"], $this->responsavel()
+            // ALTERAÇÃO: preserva o valor recebido para o serviço validar 0/1 antes de converter.
+            $this->dados["pagamento"], $this->responsavel()
         );
         http_response_code($ok ? 201 : 400);
         echo json_encode($ok ? ["sucesso" => "Protocolo cadastrado"] : ["error" => "Não foi possível cadastrar o protocolo"]);

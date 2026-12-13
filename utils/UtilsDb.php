@@ -35,12 +35,18 @@ class UtilsDb {
 
     public function get_total_protocolos_responsavel(string $responsavel) {
 
+        $dataCriacao = (new DateTime("now", new DateTimeZone("America/Manaus")))->format("Y-m-d");
+
         $sql = 
         "SELECT COUNT(*) as total
         FROM protocolos
-        WHERE responsavel = ?";
+        WHERE responsavel = ?
+        AND data_abertura BETWEEN ? AND ?";
 
-        return $this->dbQuery($sql, $responsavel)[0]["total"] + 1;
+        $dataHoraInicio = $dataCriacao . " 00:00:00";
+        $dataHoraFim = $dataCriacao . " 23:59:59";
+
+        return $this->dbQuery($sql, $responsavel, $dataHoraInicio, $dataHoraFim)[0]["total"] + 1;
     }
 
     // ALTERAÇÃO: expande os IDs em marcadores SQL e ignora lista vazia com segurança.

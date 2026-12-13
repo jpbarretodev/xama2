@@ -148,13 +148,25 @@ class Utils
             case 4:
                 return "Atrasado";
 
+            case 5: 
+                return "Aguardando Pagamento";
+
             default:
                 return null;
         }
     }
 
     public static function get_pagamento(int $pagamento_valor) {
-        return $pagamento_valor == 1 ? "pago" : "Nao Pago";
+        switch($pagamento_valor) {
+            case 0:
+                return "Não pago";
+            case 1:
+                return "Pago";
+            case 2:
+                return "Isento";
+            default:
+                return "Erro";
+        }
     }
 }
 

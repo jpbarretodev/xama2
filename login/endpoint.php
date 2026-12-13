@@ -2,6 +2,8 @@
 
 // ALTERAÇÃO: adaptador HTTP mínimo para a classe Login existente, sem modificar sua lógica.
 require_once __DIR__ . "/login_usuario.php";
+// ALTERAÇÃO: dispara a rotina pelo serviço após a autenticação, sem acessar o banco pelo endpoint.
+require_once __DIR__ . "/../protocolo/services/Protocolo.php";
 header("Content-Type: application/json; charset=utf-8");
 
 $dados = json_decode(file_get_contents("php://input"), true);
@@ -38,6 +40,14 @@ try {
         http_response_code(401);
         echo json_encode(["error" => "Código de acesso inválido"]);
         exit;
+    }
+
+    // ALTERAÇÃO: o primeiro login do dia atualiza os atrasados globalmente; falha não invalida o login.
+    try {
+        (new Protocolo())->setProtocolosAtrasados();
+    } catch (Throwable $erro) {
+        // Sem data registrada no controle, um próximo login pode tentar novamente.
+        error_log("Falha ao atualizar protocolos atrasados: " . $erro->getMessage());
     }
 
     $utilsDb = new UtilsDb(DataBaseConnection::getConnection());

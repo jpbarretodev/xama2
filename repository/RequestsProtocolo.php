@@ -59,6 +59,14 @@ class RequestsProtocolo extends UtilsDb {
         return $this->dbQuery($sql, $codigo, $responsavel);
     }
 
+    public function safeGetSituacaoPagamentoProtocolo(string $codigoProtocolo, string $responsavel) {
+        return $this->dbQuery("SELECT pagamento FROM protocolos WHERE codigo = ? AND responsavel = ?", $codigoProtocolo, $responsavel);
+    }
+
+    public function safeGetSituacaoDoProtocolo(string $codigoProtocolo, string $responsavel) {
+        return $this->dbQuery("SELECT situacao FROM protocolos WHERE codigo = ? AND responsavel = ?", $codigoProtocolo, $responsavel)[0]["situacao"];
+    }
+
     // ALTERAÇÃO: atualizações usam a chave composta já definida no banco.
     public function safeUpdateCustas(string $codigo, string $responsavel, float $custas): int {
         return $this->dbRequest("UPDATE protocolos SET custas = ? WHERE codigo = ? AND responsavel = ?",
@@ -91,12 +99,58 @@ class RequestsProtocolo extends UtilsDb {
     }
 
     // ALTERAÇÃO: monta marcadores seguros para IN e não executa UPDATE com lista vazia.
-    public function safeSetProtocolosAtrasados(): bool {
+    private function safeSetProtocolosAtrasados(): bool {
         $abertos = $this->dbQuery("SELECT id, servico, data_abertura FROM protocolos WHERE situacao = ?", 1);
         $ids = Utils::filtrarIdsAtrasados($abertos);
         if (empty($ids)) return true;
         $marcadores = implode(", ", array_fill(0, count($ids), "?"));
         return (bool) $this->dbRequest("UPDATE protocolos SET situacao = 4 WHERE id IN ($marcadores)", ...$ids);
+    }
+
+    public function registrarExecucaoSetProtocolosAtrasados(): bool {
+        // ALTERAÇÃO: agrupa o objeto antes de chamar format para compatibilidade sintática do PHP.
+        $hoje = (new DateTime("now", new DateTimeZone("America/Manaus")))->format("Y-m-d");
+        // ALTERAÇÃO: identificador estável da rotina global cuja última execução é controlada.
+        $chave = "atualiza_atrasados";
+
+        $this->connDb->begin_transaction();
+
+        try {
+            // ALTERAÇÃO: fornece a chave exigida pelo marcador SQL ao criar o registro de controle.
+            $this->dbRequest("INSERT IGNORE INTO execucao_atrasados (chave, ultima_execucao) VALUES (?, NULL)", $chave);
+
+            $controle = $this->dbQuery("SELECT ultima_execucao FROM execucao_atrasados WHERE chave = ? FOR UPDATE", $chave);
+            // ALTERAÇÃO: agrupa o valor opcional antes de comparar a data registrada com hoje.
+            if (($controle[0]["ultima_execucao"] ?? null) === $hoje) {
+                $this->connDb->commit();
+                return false;
+            }
+
+            $this->safeSetProtocolosAtrasados();
+
+            $this->dbRequest(
+                "UPDATE execucao_atrasados
+                SET ultima_execucao = ?
+                WHERE chave = ?",
+                $hoje,
+                $chave
+            );
+
+            $this->connDb->commit();
+            return true;
+        } catch (Throwable $erro) {
+            $this->connDb->rollback();
+            throw $erro;
+        }
+    }
+
+    public function concluirAguardandoPagamento(string $codigoProtocolo, string $responsavel) {
+        return $this->dbRequest(
+            "UPDATE protocolos
+            SET situacao = ?, pagamento = ?
+            WHERE codigo = ? AND responsavel = ? AND situacao = ?",
+            2, 1, $codigoProtocolo, $responsavel, 5
+        );
     }
 
 }
