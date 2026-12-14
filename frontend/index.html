@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3f5f1">
-  <title>Protocolos | Xama</title>
+  <title>Xamã | Rotina Registral</title>
   <!-- ALTERAÇÃO: versão na URL força o navegador a carregar o layout de lista atualizado. -->
   <link rel="stylesheet" href="./style.css?v=lista-20261212-3">
 </head>
@@ -12,12 +12,12 @@
   <div class="app-shell">
     <!-- ALTERAÇÃO: cabeçalho com identidade visual e sessão do usuário. -->
     <header class="topbar">
-      <a class="brand" href="#inicio" aria-label="Xama, início">
-        <span class="brand-mark" aria-hidden="true">X</span>
-        <span class="brand-copy"><strong>Xama</strong><small>Gestão de Protocolos</small></span>
+      <a class="brand" href="#inicio" aria-label="Xamã, início">
+        <span class="brand-mark" aria-hidden="true"><img src="./assets/xama-mark.svg" alt=""></span>
+        <span class="brand-copy"><strong>Xamã</strong><small>Rotina Registral</small></span>
       </a>
       <div class="topbar-right">
-        <span class="environment-pill"><span></span> Ambiente de teste</span>
+        <span class="product-pill">Rotina registral</span>
         <div id="user-area" class="user-area" hidden>
           <span class="user-avatar" aria-hidden="true">U</span>
           <span id="user-name" class="user-name"></span>
@@ -30,12 +30,13 @@
       <!-- ALTERAÇÃO: tela de acesso com composição visual própria. -->
       <section id="login-panel" class="login-layout">
         <div class="login-intro">
-          <div class="intro-seal" aria-hidden="true"><span>XP</span></div>
-          <p class="eyebrow eyebrow-light">ROTINA NOTARIAL, MAIS ORGANIZADA</p>
+          <!-- ALTERAÇÃO: logo abstrato substitui o monograma provisório XP. -->
+          <div class="intro-seal" aria-hidden="true"><img src="./assets/xama-mark.svg" alt=""></div>
+          <p class="eyebrow eyebrow-light">ROTINA REGISTRAL</p>
           <h1>Um lugar claro para acompanhar cada protocolo.</h1>
           <p class="intro-copy">Registre atendimentos, acompanhe prazos e mantenha as informações do cartório reunidas.</p>
           <div class="intro-decoration" aria-hidden="true"></div>
-          <p class="intro-footnote">Acesso interno · Xama</p>
+          <p class="intro-footnote">Acesso interno · Xamã</p>
         </div>
         <div class="panel login-panel">
           <div class="panel-heading">
@@ -72,7 +73,7 @@
             </nav>
             <div class="sidebar-note">
               <span class="sidebar-note-icon" aria-hidden="true">i</span>
-              <p><strong>Ambiente de validação</strong><br>Cadastros e alterações são gravados no banco de teste.</p>
+              <p><strong>Rotina registral</strong><br>Acompanhe atendimentos, prazos e pagamentos por situação.</p>
             </div>
             <div class="sidebar-footer"><span class="status-light"></span> Sistema conectado</div>
           </aside>
@@ -167,10 +168,20 @@
       </section>
     </main>
 
-    <footer class="page-footer"><span>Xama · Gestão de Protocolos</span><span>Uso interno do cartório</span></footer>
+    <footer class="page-footer"><span>Xamã · Rotina Registral</span><span>Uso interno do cartório</span></footer>
     <div id="toast" role="status" aria-live="polite" class="toast"></div>
   </div>
+  <!-- ALTERAÇÃO: confirmação explícita para concluir ou cancelar protocolos sem retorno à situação aberta. -->
+  <dialog id="action-confirmation" class="confirmation-dialog" aria-labelledby="confirmation-title" aria-describedby="confirmation-message">
+    <div class="confirmation-icon" aria-hidden="true">!</div>
+    <h2 id="confirmation-title">Confirmar alteração</h2>
+    <p id="confirmation-message" class="muted"></p>
+    <div class="confirmation-actions">
+      <button id="confirmation-cancel" class="button button-quiet" type="button">Voltar</button>
+      <button id="confirmation-accept" class="button button-primary" type="button">Confirmar</button>
+    </div>
+  </dialog>
   <!-- ALTERAÇÃO: atualiza a versão da URL para carregar mudanças do app.js sem cache antigo. -->
-  <script src="./app.js?v=lista-20261212-4" defer></script>
+  <script src="./app.js?v=producao-20261212-5" defer></script>
 </body>
 </html>

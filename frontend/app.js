@@ -25,6 +25,34 @@ function notify(message, type = "success") {
   toastTimer = setTimeout(() => toast.className = "toast", 4200);
 }
 
+// ALTERAÇÃO: pede confirmação para mudanças de situação que não podem voltar para Em aberto.
+function confirmAction({ title, message, confirmText = "Confirmar", danger = false }) {
+  const dialog = $("#action-confirmation");
+  const accept = $("#confirmation-accept");
+  const cancel = $("#confirmation-cancel");
+  $("#confirmation-title").textContent = title;
+  $("#confirmation-message").textContent = message;
+  accept.textContent = confirmText;
+  accept.className = danger ? "button button-danger" : "button button-primary";
+
+  return new Promise(resolve => {
+    const finish = confirmed => {
+      dialog.close();
+      accept.onclick = null;
+      cancel.onclick = null;
+      dialog.oncancel = null;
+      resolve(confirmed);
+    };
+    accept.onclick = () => finish(true);
+    cancel.onclick = () => finish(false);
+    dialog.oncancel = event => {
+      event.preventDefault();
+      finish(false);
+    };
+    dialog.showModal();
+  });
+}
+
 async function request(url, method = "GET", body = undefined) {
   const options = { method, credentials: "same-origin", headers: {} };
   if (body !== undefined) {
@@ -301,6 +329,33 @@ function renderDetail(protocol) {
       const newPayment = form.elements.pagamento.value === "" ? null : Number(form.elements.pagamento.value);
       const oldStatus = statusNumber(protocol.situacao);
       const newStatus = Number(form.elements.situacao.value);
+      const willAutoConclude = oldStatus === 5 && oldPayment !== 1 && newPayment === 1;
+      // ALTERAÇÃO: confirmação antecede qualquer gravação dos campos do formulário.
+      if (newStatus === 3 && oldStatus !== 3) {
+        const confirmed = await confirmAction({
+          title: "Cancelar protocolo?",
+          message: willAutoConclude
+            ? "Você também marcou o pagamento como pago, o que pode concluir este protocolo automaticamente. Confirma as alterações?"
+            : "Confirma o cancelamento? Depois desta ação, o protocolo não poderá voltar para Em aberto.",
+          confirmText: "Confirmar cancelamento",
+          danger: true
+        });
+        if (!confirmed) return;
+      } else if (newStatus === 2 && oldStatus !== 2) {
+        const confirmed = await confirmAction({
+          title: "Concluir protocolo?",
+          message: "Confirma a conclusão? Se ainda estiver não pago quando a situação for atualizada, o sistema o moverá para Aguardando pagamento. Depois, não poderá voltar para Em aberto.",
+          confirmText: "Confirmar conclusão"
+        });
+        if (!confirmed) return;
+      } else if (willAutoConclude) {
+        const confirmed = await confirmAction({
+          title: "Concluir protocolo ao marcar como pago?",
+          message: "Pela regra do sistema, marcar como pago concluirá automaticamente este protocolo. Confirma?",
+          confirmText: "Marcar como pago e concluir"
+        });
+        if (!confirmed) return;
+      }
       const tasks = [];
       const newDescription = form.elements.descricao.value.trim();
       if (newDescription !== String(protocol.descricao || "").trim()) {

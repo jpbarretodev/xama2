@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+  <title id="title">Marca Xamã</title>
+  <desc id="desc">Símbolo abstrato de uma pessoa dentro de um arco com grafismos geométricos.</desc>
+  <circle cx="80" cy="80" r="76" fill="#e9eee8"/>
+  <circle cx="80" cy="80" r="68" fill="none" stroke="#b99155" stroke-width="2"/>
+  <!-- ALTERAÇÃO: grafismo abstrato evita representar um povo ou símbolo cultural específico. -->
+  <path d="M29 112c8-14 17-22 30-27l21 12 21-12c13 5 22 13 30 27v17H29z" fill="#174a40"/>
+  <path d="M53 67c0-23 12-39 29-39 18 0 29 16 29 39v11c0 19-13 34-29 34S53 97 53 78z" fill="#a96f4b"/>
+  <path d="M47 70c0-30 14-48 36-48 23 0 36 19 36 48-7-5-12-12-14-21-11 10-28 15-52 15-1 2-3 4-6 6z" fill="#183b35"/>
+  <path d="M65 72h7m17 0h7" stroke="#263c35" stroke-linecap="round" stroke-width="3"/>
+  <path d="M72 91c6 4 12 4 18 0" fill="none" stroke="#70452f" stroke-linecap="round" stroke-width="2.5"/>
+  <path d="M42 126h76" stroke="#d9bd85" stroke-width="3"/>
+  <path d="m55 126 7-7 7 7-7 7zm25 0 7-7 7 7-7 7zm25 0 7-7 7 7-7 7z" fill="#d9bd85"/>
+</svg>
